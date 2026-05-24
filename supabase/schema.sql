@@ -14,10 +14,16 @@ create table public.events (
   title text not null,
   description text,
   location text not null,
+  lat double precision,
+  lng double precision,
   datetime timestamptz not null,
   type text not null check (type in ('IRL', 'online')),
-  topic text not null default 'other' check (topic in ('tech', 'career', 'wellness', 'creative', 'social', 'session', 'other')),
+  topic text not null default 'other' check (topic in ('story', 'career', 'tech', 'language', 'money', 'mindset', 'other')),
   creator_id uuid references public.users(id) on delete cascade not null,
+  zoom_link text,
+  is_free boolean not null default true,
+  donation_link text,
+  capacity integer,
   created_at timestamptz default now()
 );
 
@@ -25,6 +31,7 @@ create table public.events (
 create table public.rsvps (
   user_id uuid references public.users(id) on delete cascade,
   event_id uuid references public.events(id) on delete cascade,
+  status text not null default 'confirmed',
   created_at timestamptz default now(),
   primary key (user_id, event_id)
 );

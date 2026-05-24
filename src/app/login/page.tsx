@@ -24,7 +24,7 @@ export default function LoginPage() {
     <main className="min-h-screen flex items-center justify-center bg-stone-50">
       <div className="w-full max-w-sm p-8 bg-white rounded-2xl shadow-sm border border-stone-200">
         <h1 className="text-2xl font-semibold text-stone-800 mb-1">Welcome to JoinMe</h1>
-        <p className="text-stone-500 text-sm mb-6">Sign in or create an account with your email.</p>
+        <p className="text-sm mb-6" style={{ color: '#1a1a1a' }}>Sign in or create an account with your email.</p>
 
         {sent ? (
           <div className="text-center text-stone-600">

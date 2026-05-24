@@ -1,12 +1,12 @@
 export type EventType = 'IRL' | 'online'
 
 export type Topic =
-  | 'tech'
+  | 'story'
   | 'career'
-  | 'wellness'
-  | 'creative'
-  | 'social'
-  | 'session'
+  | 'tech'
+  | 'language'
+  | 'money'
+  | 'mindset'
   | 'other'
 
 export interface User {
@@ -25,16 +25,22 @@ export interface Event {
   topic: Topic
   creator_id: string
   description?: string
+  is_free: boolean
+  donation_link?: string | null
+  capacity?: number | null
+  lat?: number | null
+  lng?: number | null
   created_at: string
   // joined from users
   creator?: User
   // joined from rsvps
-  rsvp_count?: number
+  rsvp_count?: number | { count: number }
   user_has_rsvped?: boolean
 }
 
 export interface Rsvp {
   user_id: string
   event_id: string
+  status: 'confirmed' | 'waitlist'
   created_at: string
 }

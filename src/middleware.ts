@@ -25,13 +25,21 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser()
 
-  // Protect these routes — redirect to login if not authenticated
+  // Protect user routes
   const protectedPaths = ['/dashboard', '/events/new']
   const isProtected = protectedPaths.some(path => request.nextUrl.pathname.startsWith(path))
-
   if (isProtected && !user) {
     const url = request.nextUrl.clone()
     url.pathname = '/login'
+    return NextResponse.redirect(url)
+  }
+
+  // Protect admin routes (cookie-based, separate from user auth)
+  const isAdminRoute = request.nextUrl.pathname.startsWith('/admin') &&
+    !request.nextUrl.pathname.startsWith('/admin/login')
+  if (isAdminRoute && request.cookies.get('admin_session')?.value !== '1') {
+    const url = request.nextUrl.clone()
+    url.pathname = '/admin/login'
     return NextResponse.redirect(url)
   }
 

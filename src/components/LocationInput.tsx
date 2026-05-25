@@ -24,7 +24,7 @@ function loadGoogleMaps(apiKey: string): Promise<void> {
       resolve()
     }
     const existing = document.getElementById('gmaps-script')
-    if (existing) { existing.addEventListener('load', resolve); return }
+    if (existing) { existing.addEventListener('load', () => resolve()); return }
     const script = document.createElement('script')
     script.id = 'gmaps-script'
     script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&loading=async&callback=initGoogleMaps`
@@ -47,7 +47,7 @@ export default function LocationInput({ onChange, onPrivacyWarning, onPlaceVerif
     loadGoogleMaps(apiKey).then(async () => {
       if (!mounted || !containerRef.current) return
 
-      const { PlaceAutocompleteElement } = await google.maps.importLibrary('places') as google.maps.PlacesLibrary
+      const { PlaceAutocompleteElement } = await google.maps.importLibrary('places') as any
 
       const autocomplete = new PlaceAutocompleteElement({
         componentRestrictions: { country: 'de' },

@@ -1,8 +1,6 @@
 import { Resend } from 'resend'
 import { googleCalendarUrl } from './calendar'
 
-const resend = new Resend(process.env.RESEND_API_KEY)
-
 interface RsvpEmailParams {
   to: string
   userName: string
@@ -124,6 +122,7 @@ export async function sendRsvpEmail({ to, userName, event, status, siteUrl }: Rs
 </body>
 </html>`
 
+  const resend = new Resend(process.env.RESEND_API_KEY)
   return resend.emails.send({
     from: process.env.EMAIL_FROM ?? 'JoinMe <hello@joinme.app>',
     to,

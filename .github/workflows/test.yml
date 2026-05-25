@@ -22,3 +22,5 @@ jobs:
 
       - name: Run tests
         run: npm test
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}

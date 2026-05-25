@@ -90,9 +90,22 @@ JoinMe is a **live knowledge-sharing platform** — people host events to share 
 
 ## Monitoring & Alerting
 
-### 1. CI — GitHub Actions ✅ done
-`.github/workflows/test.yml` runs `npm test` on every push and PR. Blocks merge if tests fail.
-To also block Vercel production deploys: Vercel dashboard → Settings → Git → Required Checks → add `test`.
+### 1. CI + Branch Protection ✅ done
+- **GitHub Actions** (`.github/workflows/test.yml`) runs `npm test` on every push and PR
+- **Repo**: `github.com/Gigi1111/JoinMe` (public)
+- **Ruleset "Protect main"** — requires `test` status check to pass; blocks direct pushes to `main`
+- **Husky pre-commit hook** — runs `npm test` locally before every commit
+- All changes must go via PR: `feature branch → PR → CI green → merge`
+- To also block Vercel production deploys: Vercel → Settings → Git → Required Checks → add `test`
+
+### Git workflow
+```bash
+git checkout main && git pull
+git checkout -b feature/your-change
+# make changes, commit (husky runs tests automatically)
+git push origin feature/your-change
+# open PR on GitHub → CI runs → green → merge
+```
 
 ### 2. Deploy to Vercel (prerequisite for uptime monitoring)
 App is currently local only — no deployed URL yet.
@@ -109,12 +122,12 @@ Tells you when the site is completely down (DNS failure, server crash, Vercel ou
 2. New monitor → HTTP(s) → paste your Vercel production URL → interval: 5 min
 3. Add your email as alert contact
 
-### 4. Error tracking — Sentry (~10 min — can do before deploy)
-Tells you when something is broken for users but the site is technically "up" — JS errors, failed API calls, server exceptions. Free tier is enough for MVP.
-1. Run interactively in your terminal: `npx @sentry/wizard@latest -i nextjs`
-   (Auto-patches `next.config`, creates `instrumentation.ts`, adds `SENTRY_DSN` to `.env.local`)
-2. Sentry dashboard → Alerts → Create Alert → "New Issue" → email notification
-3. Add `SENTRY_DSN` to Vercel env vars after deploy
+### 4. Error tracking — Sentry ✅ done
+SDK installed via `npx @sentry/wizard@latest -i nextjs`. Org: `joinme-36` on `de.sentry.io`.
+- Validate setup: run `npm run dev` and visit `/sentry-example-page`
+- Sentry dashboard → Alerts → Create Alert → "New Issue" → email notification
+- Add `SENTRY_DSN` and `SENTRY_AUTH_TOKEN` to Vercel env vars after deploy
+- ⚠️ Never commit `SENTRY_AUTH_TOKEN` — keep it in `.env.local` and as a GitHub Actions secret only
 
 ### 4. Supabase alerts (skip for now — revisit at scale)
 These are only useful once you have real traffic. At MVP scale they'll never fire.
@@ -123,6 +136,82 @@ These are only useful once you have real traffic. At MVP scale they'll never fir
 - **Auth rate limit** — would fire if bots spam your magic link endpoint. Worth enabling once you launch publicly, but not before.
 
 To set up when ready: Supabase dashboard → Project Settings → Alerts.
+
+## Manual UI Test Cases
+
+### Priority order (test these first)
+1. Auth (2) → Create event (7) → RSVP flow (5) — core user journey
+
+### 1. Homepage
+- [ ] Hero reads "Learn from women who've been there"
+- [ ] "Browse events" → `/events`; "Post an event" → `/events/new` (redirects to login if logged out)
+- [ ] Upcoming events grid shows max 6; "See all" → `/events`
+- [ ] "Story Sessions" tile → `/sessions`; "Career & Skills" → `/careers`
+- [ ] Empty state shows "No events yet — be the first" when DB is empty
+
+### 2. Auth — Login
+- [ ] Subtitle reads "Sign in or create an account" (no typo)
+- [ ] Valid email → "Check your inbox" shown
+- [ ] Magic link logs in and redirects back
+- [ ] `/events/new` and `/dashboard` redirect to `/login` when logged out
+
+### 3. Events List (`/events`)
+- [ ] Cards show title, date, location, topic badge, "Free" badge, going count
+- [ ] When / Type / Topic / Spots / Distance filters all work
+- [ ] Topic pills show exactly: story, career, tech, language, money, mindset, other (no old topics)
+- [ ] Clear filters resets all
+- [ ] List / Map toggle works; map shows IRL events only
+- [ ] Empty filter result shows "No events found"
+
+### 4. Event Detail (`/events/[id]`)
+- [ ] All fields display; "Free to attend" badge (not price)
+- [ ] Donation section only shows when host added a link
+- [ ] IRL: Directions button visible; Online: hidden
+- [ ] Zoom link hidden until 1hr before event; only visible to confirmed RSVPs
+- [ ] Logged-out RSVP button → redirects to login
+
+### 5. RSVP Flow
+- [ ] "Join this event" → button changes + calendar modal appears automatically
+- [ ] Modal shows event title, date, time, location chip
+- [ ] "Google Calendar" opens Google Calendar in new tab with event prefilled
+- [ ] "Apple / Outlook" downloads `.ics` file; imports correctly into calendar app
+- [ ] "Save confirmation" opens `/events/[id]/ticket` in new tab
+- [ ] Closing modal → "+ Add to calendar" link reopens it
+- [ ] "Cancel RSVP" restores the join button
+- [ ] Full event → "Join waitlist" → "You're on the waitlist" (no calendar modal)
+- [ ] "Leave waitlist" removes from waitlist
+
+### 6. PDF Ticket (`/events/[id]/ticket`)
+- [ ] Print dialog auto-triggers after ~0.6s
+- [ ] Ticket shows: JoinMe header, "Booking Confirmed", event details, URL
+- [ ] Navbar hidden when printing; saving as PDF produces clean output
+
+### 7. Create Event (`/events/new`) — requires login
+- [ ] Description placeholder guides host to share their story
+- [ ] Topic pills: 7 new topics, default is "story"
+- [ ] IRL: Google Places autocomplete; verified badge; private address warning
+- [ ] Online: zoom link field required
+- [ ] Donation link optional; blank is fine
+- [ ] Submitting redirects to the new event detail page
+- [ ] Event appears on `/events` and homepage
+
+### 8. Dashboard (`/dashboard`)
+- [ ] Shows hosted events and confirmed RSVPs
+- [ ] "Approve" moves waitlisted user to confirmed
+
+### 9. Sessions & Careers pages
+- [ ] `/sessions` shows only `topic=story` events
+- [ ] `/careers` shows only `topic=career` events
+- [ ] "Host a session" links to `/events/new?topic=story`
+
+### 10. Admin
+- [ ] `/admin` redirects to `/admin/login` when not authenticated
+- [ ] Wrong password shows error; correct password logs in
+- [ ] Sign out works
+
+### 11. OG / Social Sharing
+- [ ] Paste event URL into Twitter card validator — shows title, description, image
+- [ ] `/events/[id]/opengraph-image` loads in browser showing rose gradient card
 
 ## Roadmap
 - **Phase 1** ✅ Hero copy, topics, donation link field, bug fixes

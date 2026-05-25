@@ -6,17 +6,17 @@ import Navbar from '@/components/Navbar'
 const geist = Geist({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'JoinMe — Learn from women who've been there',
+  title: "JoinMe — Learn from women who've been there",
   description: 'Live events where women share what actually worked — career switches, language breakthroughs, money lessons, and more. Free to attend.',
   openGraph: {
     siteName: 'JoinMe',
-    title: 'JoinMe — Learn from women who've been there',
+    title: "JoinMe — Learn from women who've been there",
     description: 'Live events where women share what actually worked — career switches, language breakthroughs, money lessons, and more. Free to attend.',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'JoinMe — Learn from women who've been there',
+    title: "JoinMe — Learn from women who've been there",
     description: 'Live events where women share what actually worked — career switches, language breakthroughs, money lessons, and more.',
   },
 }
